@@ -1,0 +1,490 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FaceID — Attendance System</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     PORTAL SELECTOR (landing page)
+══════════════════════════════════ -->
+<div id="portal-screen">
+  <div class="bg-grid"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="portal-inner">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <span class="brand-name">FaceID</span>
+    </div>
+    <p class="brand-tag">ATTENDANCE RECOGNITION SYSTEM</p>
+    <div class="portal-cards">
+      <div class="pcard employee" onclick="UI.showScreen('user-auth')">
+        <div class="pcard-icon emp-icon">👤</div>
+        <div class="pcard-title">Employee Portal</div>
+        <div class="pcard-desc">Sign in or register your account to mark attendance via face recognition.</div>
+        <div class="pcard-badge badge-emp">SIGN IN / SIGN UP</div>
+      </div>
+      <div class="pcard admin-card" onclick="UI.showScreen('admin-auth')">
+        <div class="pcard-icon adm-icon">🛡️</div>
+        <div class="pcard-title">Admin Portal</div>
+        <div class="pcard-desc">Restricted access for administrators only. No public registration allowed.</div>
+        <div class="pcard-badge badge-adm">ADMIN LOGIN</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     ADMIN AUTH
+══════════════════════════════════ -->
+<div id="admin-auth" class="auth-screen hidden">
+  <div class="bg-grid"></div>
+  <div class="orb-fixed" style="background:#fd79a8;top:-80px;right:-80px;"></div>
+  <div class="orb-fixed" style="background:#6c5ce7;bottom:-60px;left:-60px;"></div>
+  <div class="auth-box">
+    <button class="back-btn" onclick="UI.showScreen('portal-screen')">← BACK TO PORTAL</button>
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-dot adm"></div>
+        <span>FaceID Admin</span>
+      </div>
+      <h2 class="auth-title">Admin Login</h2>
+      <div class="admin-note">🔒 Restricted Area — Admin credentials only. No public signup.</div>
+      <div id="admin-error" class="auth-error"></div>
+      <div id="admin-success" class="auth-success"></div>
+      <div class="form-group">
+        <label class="form-label">EMAIL</label>
+        <input id="admin-email" type="email" class="form-input pink" placeholder="admin@company.com" value="mrmohitbr@gmail.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">PASSWORD</label>
+        <input id="admin-password" type="password" class="form-input pink" placeholder="••••••••"/>
+      </div>
+      <button class="btn-main btn-pink" onclick="Auth.adminLogin()">
+        <span id="admin-btn-text">Login as Admin →</span>
+        <span id="admin-spinner" class="spinner hidden"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     USER AUTH
+══════════════════════════════════ -->
+<div id="user-auth" class="auth-screen hidden">
+  <div class="bg-grid"></div>
+  <div class="orb-fixed" style="background:#6c5ce7;top:-80px;left:-80px;"></div>
+  <div class="orb-fixed" style="background:#00b894;bottom:-60px;right:-60px;"></div>
+  <div class="auth-box">
+    <button class="back-btn" onclick="UI.showScreen('portal-screen')">← BACK TO PORTAL</button>
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-dot emp"></div>
+        <span>FaceID</span>
+      </div>
+      <h2 class="auth-title">Welcome back</h2>
+      <p class="auth-sub">Sign in or create your employee account.</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="signin" onclick="UI.switchTab('signin')">Sign In</button>
+        <button class="auth-tab" data-tab="signup" onclick="UI.switchTab('signup')">Sign Up</button>
+      </div>
+      <div id="user-error" class="auth-error"></div>
+      <div id="user-success" class="auth-success"></div>
+      <!-- Sign In Pane -->
+      <div id="pane-signin">
+        <div class="form-group">
+          <label class="form-label">EMAIL</label>
+          <input id="si-email" type="email" class="form-input" placeholder="you@company.com"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">PASSWORD</label>
+          <input id="si-pass" type="password" class="form-input" placeholder="••••••••"/>
+        </div>
+        <button class="btn-main btn-accent" onclick="Auth.userSignIn()">
+          <span id="si-btn-text">Sign In →</span>
+          <span id="si-spinner" class="spinner hidden"></span>
+        </button>
+      </div>
+      <!-- Sign Up Pane -->
+      <div id="pane-signup" class="hidden">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">FIRST NAME</label>
+            <input id="su-fname" type="text" class="form-input" placeholder="John"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">LAST NAME</label>
+            <input id="su-lname" type="text" class="form-input" placeholder="Doe"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">EMAIL</label>
+          <input id="su-email" type="email" class="form-input" placeholder="you@company.com"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">EMPLOYEE ID</label>
+            <input id="su-empid" type="text" class="form-input" placeholder="EMP001"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">DEPARTMENT</label>
+            <select id="su-dept" class="form-input">
+              <option>Engineering</option><option>Design</option><option>Marketing</option>
+              <option>Sales</option><option>HR</option><option>Finance</option><option>Operations</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">PASSWORD</label>
+          <input id="su-pass" type="password" class="form-input" placeholder="Min 6 characters"/>
+        </div>
+        <button class="btn-main btn-accent" onclick="Auth.userSignUp()">
+          <span id="su-btn-text">Create Account →</span>
+          <span id="su-spinner" class="spinner hidden"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     MAIN APP
+══════════════════════════════════ -->
+<div id="app-screen" class="hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-dot"></div>
+      <span class="sidebar-brand-name">FaceID</span>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-user">
+      <div class="user-info">
+        <div class="user-avatar" id="ua-initials">?</div>
+        <div>
+          <div class="user-name" id="ua-name">—</div>
+          <div class="user-role" id="ua-role">—</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="Auth.logout()">⇠ Logout</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="section-dashboard" class="section-page active">
+      <div class="page-header">
+        <div class="page-header-top">
+          <div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">Real-time attendance overview</p>
+          </div>
+          <div class="live-badge"><div class="live-dot"></div>Live</div>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-value" id="st-total">0</div>
+          <div class="stat-label">TOTAL EMPLOYEES</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-value" id="st-present">0</div>
+          <div class="stat-label">PRESENT TODAY</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">❌</div>
+          <div class="stat-value" id="st-absent">0</div>
+          <div class="stat-label">ABSENT TODAY</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📈</div>
+          <div class="stat-value" id="st-rate">0%</div>
+          <div class="stat-label">ATTENDANCE RATE</div>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <span class="table-title">TODAY'S ATTENDANCE</span>
+          <span class="table-badge" id="td-badge">0 records</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>EMPLOYEE</th><th>EMP ID</th><th>DEPARTMENT</th>
+              <th>MARKED AT</th><th>CONFIDENCE</th><th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="td-tbody">
+            <tr class="empty-row"><td colspan="6">No attendance records today</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── EMPLOYEES ── -->
+    <div id="section-employees" class="section-page">
+      <div class="page-header">
+        <h1 class="page-title">Employees</h1>
+        <p class="page-subtitle">Manage registered employees</p>
+      </div>
+      <div class="page-actions">
+        <input type="text" class="search-bar" id="emp-search"
+          placeholder="🔍 Search name, ID, dept..."
+          oninput="Employees.filter(this.value)"/>
+        <button class="btn btn-primary" onclick="Employees.openAddModal()">+ Add Employee</button>
+        <button class="btn btn-outline" onclick="Employees.load()">↻ Refresh</button>
+      </div>
+      <div class="emp-grid" id="emp-grid">
+        <div class="loading-placeholder">Loading employees...</div>
+      </div>
+    </div>
+
+    <!-- ── FACE SCAN ── -->
+    <div id="section-facescan" class="section-page">
+      <div class="page-header">
+        <h1 class="page-title">Face Scan</h1>
+        <p class="page-subtitle">Mark attendance via facial recognition</p>
+      </div>
+      <div class="scan-layout">
+        <div class="camera-card">
+          <div class="camera-view">
+            <video id="videoEl" autoplay muted playsinline class="hidden"></video>
+            <canvas id="canvasEl" class="hidden"></canvas>
+            <div class="scan-corners">
+              <div class="sc sc-tl"></div><div class="sc sc-tr"></div>
+              <div class="sc sc-bl"></div><div class="sc sc-br"></div>
+            </div>
+            <div class="scan-overlay-ui" id="scan-overlay-ui">
+              <div style="font-size:48px;opacity:0.3">📷</div>
+              <div style="color:var(--muted);font-size:13px;text-align:center">
+                Camera not started<br><small>Click Start Scan below</small>
+              </div>
+            </div>
+          </div>
+          <div class="scan-controls">
+            <button class="btn-scan" id="btn-start" onclick="FaceEngine.startScan()">▶ Start Scan</button>
+            <button class="btn-stop hidden" id="btn-stop" onclick="FaceEngine.stopScan()">■ Stop</button>
+            <button class="btn btn-outline" id="btn-mark" onclick="Attendance.markNow()" disabled>
+              📸 Mark Attendance
+            </button>
+          </div>
+        </div>
+        <div class="scan-info-card">
+          <div class="scan-status-box">
+            <div class="scan-result-icon" id="sri">🤖</div>
+            <div class="scan-result-name" id="srn">Ready to Scan</div>
+            <div class="scan-result-sub" id="srs">Start camera to begin</div>
+          </div>
+          <div class="recent-title">RECENT SCANS</div>
+          <div id="recent-list">
+            <div class="empty-hint">No scans yet</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REGISTER FACE ── -->
+    <div id="section-registerface" class="section-page">
+      <div class="page-header">
+        <h1 class="page-title">Register Face</h1>
+        <p class="page-subtitle">Enroll employee for face recognition</p>
+      </div>
+      <div class="reg-layout">
+        <div class="reg-cam-card">
+          <div class="reg-cam-view">
+            <video id="regVideoEl" autoplay muted playsinline class="hidden"></video>
+            <div class="reg-placeholder" id="reg-placeholder">
+              <div style="font-size:48px;opacity:0.25">👤</div>
+              <div style="color:var(--muted);font-size:13px">Camera off</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-bottom:10px"
+            onclick="FaceEngine.startRegCam()">📷 Open Camera</button>
+          <div class="reg-progress" id="reg-progress">Capture 5 photos from different angles</div>
+          <div class="capture-grid" id="cap-grid">
+            <div class="cap-thumb">+</div>
+            <div class="cap-thumb">+</div>
+            <div class="cap-thumb">+</div>
+            <div class="cap-thumb">+</div>
+            <div class="cap-thumb">+</div>
+            <div class="cap-thumb cap-auto">auto</div>
+          </div>
+          <button class="btn btn-outline" style="width:100%"
+            id="btn-cap-photo" onclick="FaceEngine.capturePhoto()" disabled>
+            📸 Capture Photo
+          </button>
+        </div>
+        <div class="reg-form-card">
+          <div class="reg-form-title">Employee Details</div>
+          <div class="form-group">
+            <label class="form-label">FULL NAME *</label>
+            <input id="rf-name" type="text" class="form-input" placeholder="John Doe"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">EMPLOYEE ID *</label>
+            <input id="rf-empid" type="text" class="form-input" placeholder="EMP001"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">DEPARTMENT</label>
+            <select id="rf-dept" class="form-input">
+              <option>Engineering</option><option>Design</option><option>Marketing</option>
+              <option>Sales</option><option>HR</option><option>Finance</option><option>Operations</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">EMAIL</label>
+            <input id="rf-email" type="email" class="form-input" placeholder="employee@company.com"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">PHONE</label>
+            <input id="rf-phone" type="tel" class="form-input" placeholder="+91 98765 43210"/>
+          </div>
+          <div id="rf-error" class="auth-error"></div>
+          <button class="btn-main btn-accent" onclick="FaceEngine.registerFace()" id="rf-btn">
+            <span id="rf-btn-text">Register Employee</span>
+            <span id="rf-spinner" class="spinner hidden"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REPORTS ── -->
+    <div id="section-reports" class="section-page">
+      <div class="page-header">
+        <h1 class="page-title">Reports</h1>
+        <p class="page-subtitle">Attendance analytics and exports</p>
+      </div>
+      <div class="report-cards">
+        <div class="report-card" onclick="Reports.setToday()">
+          <div class="report-card-icon">📅</div>
+          <div class="report-card-title">Today</div>
+          <div class="report-card-desc">Today's attendance records</div>
+        </div>
+        <div class="report-card" onclick="Reports.setThisWeek()">
+          <div class="report-card-icon">📊</div>
+          <div class="report-card-title">This Week</div>
+          <div class="report-card-desc">Last 7 days summary</div>
+        </div>
+        <div class="report-card" onclick="Reports.setThisMonth()">
+          <div class="report-card-icon">📆</div>
+          <div class="report-card-title">This Month</div>
+          <div class="report-card-desc">Monthly overview</div>
+        </div>
+        <div class="report-card" onclick="Reports.exportCSV()">
+          <div class="report-card-icon">⬇️</div>
+          <div class="report-card-title">Export CSV</div>
+          <div class="report-card-desc">Download as spreadsheet</div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">WEEKLY ATTENDANCE — LAST 7 DAYS</div>
+        <div class="bar-chart" id="weekly-chart"></div>
+      </div>
+      <div class="filter-bar">
+        <input type="date" class="filter-select" id="rpt-date" onchange="Reports.load()"/>
+        <select class="filter-select" id="rpt-dept" onchange="Reports.load()">
+          <option value="">All Departments</option>
+          <option>Engineering</option><option>Design</option><option>Marketing</option>
+          <option>Sales</option><option>HR</option><option>Finance</option><option>Operations</option>
+        </select>
+        <button class="btn btn-outline" onclick="Reports.load()">Apply Filter</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <span class="table-title">ATTENDANCE RECORDS</span>
+          <span class="table-badge" id="rpt-badge">0 records</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>EMPLOYEE</th><th>EMP ID</th><th>DEPARTMENT</th>
+              <th>DATE</th><th>TIME</th><th>CONFIDENCE</th><th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="rpt-tbody">
+            <tr class="empty-row"><td colspan="7">Select filters to load records</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div><!-- end #app-screen -->
+
+<!-- ══ ADD EMPLOYEE MODAL ══ -->
+<div class="modal-overlay" id="add-emp-modal">
+  <div class="modal">
+    <div class="modal-title">Add New Employee</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">FIRST NAME *</label>
+        <input id="m-fname" type="text" class="form-input" placeholder="John"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">LAST NAME *</label>
+        <input id="m-lname" type="text" class="form-input" placeholder="Doe"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">EMPLOYEE ID</label>
+        <input id="m-empid" type="text" class="form-input" placeholder="EMP002"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">DEPARTMENT</label>
+        <select id="m-dept" class="form-input">
+          <option>Engineering</option><option>Design</option><option>Marketing</option>
+          <option>Sales</option><option>HR</option><option>Finance</option><option>Operations</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">EMAIL</label>
+      <input id="m-email" type="email" class="form-input" placeholder="employee@company.com"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">PHONE</label>
+      <input id="m-phone" type="tel" class="form-input" placeholder="+91 98765 43210"/>
+    </div>
+    <div id="m-error" class="auth-error"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="Employees.closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="Employees.add()">
+        <span id="m-btn-text">Add Employee</span>
+        <span id="m-spinner" class="spinner hidden"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast">
+  <span id="t-icon">✓</span>
+  <span id="t-msg"></span>
+</div>
+
+<!-- ══ SCRIPTS — order matters ══ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/employees.js"></script>
+<script src="js/attendance.js"></script>
+<script src="js/face-engine.js"></script>
+<script src="js/reports.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

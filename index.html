@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FaceID Attendance System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- ══ SPLASH ══ -->
+<div id="splash">
+  <div class="splash-orb"></div>
+  <div class="splash-logo">FaceID</div>
+  <div id="splash-msg" class="splash-sub">Loading…</div>
+  <div class="splash-bar"><div id="splash-fill" class="splash-fill"></div></div>
+</div>
+
+<!-- ══ AUTH PAGE ══ -->
+<div id="page-auth" class="page hidden">
+  <div class="auth-wrap">
+    <div class="auth-left">
+      <div class="al-brand"><span class="dot"></span>FaceID</div>
+      <h1 class="al-title">Smart Attendance<br/>Recognition</h1>
+      <p class="al-desc">AI-powered face recognition for modern organisations.</p>
+      <div class="al-stats">
+        <div><strong>99.7%</strong><span>Accuracy</span></div>
+        <div><strong>&lt;1s</strong><span>Recognition</span></div>
+        <div><strong>∞</strong><span>Records</span></div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-card">
+        <div class="auth-brand-sm"><span class="dot"></span>FaceID</div>
+        <div class="auth-tabs">
+          <button class="atab active" data-tab="login">Sign In</button>
+          <button class="atab" data-tab="signup">Sign Up</button>
+        </div>
+
+        <!-- LOGIN -->
+        <div id="tab-login" class="auth-pane active">
+          <div class="fg"><label>Email</label><input id="l-email" type="email" placeholder="you@company.com"/></div>
+          <div class="fg"><label>Password</label>
+            <div class="pw-wrap"><input id="l-pass" type="password" placeholder="••••••••"/><button class="pw-eye" onclick="togglePw('l-pass',this)">👁</button></div>
+          </div>
+          <div class="forgot-row"><a href="#" id="btn-forgot">Forgot password?</a></div>
+          <button class="btn-pri full" id="btn-login">Sign In →</button>
+          <p class="ferr hidden" id="l-err"></p>
+        </div>
+
+        <!-- SIGNUP -->
+        <div id="tab-signup" class="auth-pane">
+          <div class="info-box">👤 Employee accounts only. Admin is predefined.</div>
+          <div class="fg"><label>Full Name</label><input id="s-name" type="text" placeholder="John Doe"/></div>
+          <div class="fg"><label>Employee ID</label><input id="s-empid" type="text" placeholder="EMP001"/></div>
+          <div class="fg"><label>Email</label><input id="s-email" type="email" placeholder="you@company.com"/></div>
+          <div class="fg"><label>Password</label>
+            <div class="pw-wrap"><input id="s-pass" type="password" placeholder="min 6 characters"/><button class="pw-eye" onclick="togglePw('s-pass',this)">👁</button></div>
+          </div>
+          <button class="btn-pri full" id="btn-signup">Create Account →</button>
+          <p class="ferr hidden" id="s-err"></p>
+          <p class="fsuc hidden" id="s-suc"></p>
+        </div>
+
+        <!-- FORGOT PASSWORD -->
+        <div id="tab-forgot" class="auth-pane">
+          <div class="info-box">🔑 Enter your email to receive a reset link.</div>
+          <div class="fg"><label>Email</label><input id="fp-email" type="email" placeholder="you@company.com"/></div>
+          <button class="btn-pri full" id="btn-send-reset">Send Reset Link →</button>
+          <button class="btn-sec full" style="margin-top:.5rem" onclick="showAuthTab('login')">← Back to Sign In</button>
+          <p class="ferr hidden" id="fp-err"></p>
+          <p class="fsuc hidden" id="fp-suc"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="page-app" class="page hidden">
+  <aside id="sidebar">
+    <div class="sb-logo"><span class="dot"></span>FaceID</div>
+
+    <!-- ADMIN NAV -->
+    <nav id="nav-admin" class="sb-nav hidden">
+      <a class="ni active" data-sec="dashboard"><span class="ni-ic">⬛</span>Dashboard</a>
+      <a class="ni" data-sec="employees"><span class="ni-ic">👥</span>Employees</a>
+      <a class="ni" data-sec="face-scan"><span class="ni-ic">📷</span>Face Scan</a>
+      <a class="ni" data-sec="register"><span class="ni-ic">➕</span>Register Face</a>
+      <a class="ni" data-sec="reports"><span class="ni-ic">📊</span>Reports</a>
+      <a class="ni" data-sec="manage-users"><span class="ni-ic">🔧</span>Manage Users</a>
+    </nav>
+
+    <!-- USER NAV -->
+    <nav id="nav-user" class="sb-nav hidden">
+      <a class="ni active" data-sec="user-dashboard"><span class="ni-ic">🏠</span>My Dashboard</a>
+      <a class="ni" data-sec="user-scan"><span class="ni-ic">📷</span>Mark Attendance</a>
+      <a class="ni" data-sec="user-register"><span class="ni-ic">📸</span>Register Face</a>
+      <a class="ni" data-sec="user-history"><span class="ni-ic">📋</span>My History</a>
+    </nav>
+
+    <div class="sb-bottom">
+      <div class="sb-user-info">
+        <div class="sb-av" id="sb-av">A</div>
+        <div><div class="sb-name" id="sb-name">User</div><div class="sb-role" id="sb-role">—</div></div>
+      </div>
+      <a class="ni" data-sec="change-password" style="margin-top:.3rem"><span class="ni-ic">🔒</span>Change Password</a>
+      <button class="btn-logout" id="btn-logout">↩ Logout</button>
+    </div>
+  </aside>
+
+  <main id="main-content">
+
+    <!-- ── ADMIN: DASHBOARD ── -->
+    <section id="sec-dashboard" class="sec active">
+      <div class="ph"><div><h2>Dashboard</h2><p class="ph-sub">Real-time overview</p></div><div class="live-pill"><span class="ldot"></span>Live</div></div>
+      <div class="stats-grid">
+        <div class="sc sc-purple"><div class="sc-icon">👥</div><div class="sc-val" id="st-total">0</div><div class="sc-lbl">Total Employees</div></div>
+        <div class="sc sc-green"><div class="sc-icon">✅</div><div class="sc-val" id="st-present">0</div><div class="sc-lbl">Present Today</div></div>
+        <div class="sc sc-red"><div class="sc-icon">❌</div><div class="sc-val" id="st-absent">0</div><div class="sc-lbl">Absent Today</div></div>
+        <div class="sc sc-blue"><div class="sc-icon">📈</div><div class="sc-val" id="st-rate">0%</div><div class="sc-lbl">Attendance Rate</div></div>
+      </div>
+      <div class="card mt">
+        <div class="card-hd"><h3>Today's Attendance</h3><span class="bc" id="today-count">0 records</span></div>
+        <div class="tw"><table class="dt"><thead><tr><th>Employee</th><th>Emp ID</th><th>Department</th><th>Time In</th><th>Confidence</th><th>Status</th></tr></thead>
+        <tbody id="today-tbody"><tr><td colspan="6" class="er">No attendance today</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ── ADMIN: EMPLOYEES ── -->
+    <section id="sec-employees" class="sec hidden">
+      <div class="ph"><div><h2>Employees</h2><p class="ph-sub">Manage all employees</p></div><button class="btn-pri sm" id="btn-add-emp">+ Add Employee</button></div>
+      <div class="filter-bar">
+        <input type="text" id="emp-search" class="search-inp" placeholder="🔍 Search name, ID, department…"/>
+        <select id="emp-dept" class="sel"><option value="">All Departments</option></select>
+      </div>
+      <div class="card">
+        <div class="tw"><table class="dt"><thead><tr><th>Name</th><th>Emp ID</th><th>Department</th><th>Email</th><th>Phone</th><th>Face</th><th>Actions</th></tr></thead>
+        <tbody id="emp-tbody"><tr><td colspan="7" class="er">Loading…</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ── ADMIN: FACE SCAN ── -->
+    <section id="sec-face-scan" class="sec hidden">
+      <div class="ph"><div><h2>Face Scan</h2><p class="ph-sub">Auto-mark attendance</p></div><div class="live-pill" id="scan-pill"><span class="ldot" style="background:var(--t2)"></span>Idle</div></div>
+      <div class="scan-layout">
+        <div class="card cam-card">
+          <div class="cam-frame"><video id="att-video" autoplay muted playsinline></video><canvas id="att-canvas"></canvas><div class="scan-line hidden" id="scan-line"></div><div class="cam-txt" id="att-status">Click Start Scan</div></div>
+          <div class="cam-ctrls"><button class="btn-pri" id="btn-start-scan">▶ Start Scan</button><button class="btn-sec" id="btn-stop-scan" disabled>⏹ Stop</button></div>
+        </div>
+        <div class="result-col">
+          <div class="card p15"><h3 class="sec-h3">Recognition Result</h3><div id="result-inner" class="r-placeholder"><div class="r-icon">🔍</div><p>Awaiting face…</p></div></div>
+          <div class="card mt"><div class="card-hd"><h3>Today's Log</h3><span class="bc" id="log-count">0</span></div><div id="today-log" class="log-list"><p class="er">No entries yet</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ADMIN: REGISTER FACE ── -->
+    <section id="sec-register" class="sec hidden">
+      <div class="ph"><div><h2>Register Face</h2><p class="ph-sub">Enroll employee face</p></div></div>
+      <div class="reg-layout">
+        <div class="card cam-card">
+          <div class="cam-frame"><video id="reg-video" autoplay muted playsinline></video><canvas id="reg-canvas"></canvas><div class="face-guide"></div><div class="cam-txt" id="reg-status">Click Start Camera</div></div>
+          <div class="cam-ctrls"><button class="btn-sec" id="btn-reg-start">📷 Start Camera</button><button class="btn-pri" id="btn-reg-cap" disabled>📸 Capture</button><button class="btn-sec" id="btn-reg-stop" disabled>⏹ Stop</button></div>
+          <div class="cap-row"><span><span class="cap-n" id="cap-count">0</span>/3 captures</span></div>
+          <div id="cap-thumbs" class="cap-thumbs"></div>
+        </div>
+        <div class="card reg-form">
+          <h3>Employee Details</h3>
+          <div class="fg"><label>Link Existing Employee</label><select id="r-emp-sel" class="sel"><option value="">— New Employee —</option></select></div>
+          <hr class="divider"/>
+          <div class="fg"><label>Full Name *</label><input id="r-name" type="text" placeholder="John Doe"/></div>
+          <div class="fg"><label>Employee ID *</label><input id="r-empid" type="text" placeholder="EMP001"/></div>
+          <div class="fg"><label>Department</label><input id="r-dept" type="text" placeholder="Engineering"/></div>
+          <div class="fg"><label>Email</label><input id="r-email" type="email" placeholder="john@company.com"/></div>
+          <div class="fg"><label>Phone</label><input id="r-phone" type="tel" placeholder="+91 98765 43210"/></div>
+          <p class="hint">📸 Minimum 3 captures from different angles</p>
+          <button class="btn-pri full" id="btn-reg-submit" disabled>Register Employee</button>
+          <p class="ferr hidden" id="reg-err"></p><p class="fsuc hidden" id="reg-suc"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ADMIN: REPORTS ── -->
+    <section id="sec-reports" class="sec hidden">
+      <div class="ph"><div><h2>Reports</h2><p class="ph-sub">Attendance history</p></div><button class="btn-sec" id="btn-export">⬇ Export CSV</button></div>
+      <div class="filter-bar">
+        <div class="fg inline"><label>From</label><input type="date" id="f-from"/></div>
+        <div class="fg inline"><label>To</label><input type="date" id="f-to"/></div>
+        <div class="fg inline"><label>Employee</label><input type="text" id="f-name" placeholder="Name…"/></div>
+        <button class="btn-pri sm" id="btn-rep-search">Search</button>
+        <button class="btn-sec sm" id="btn-rep-clear">Clear</button>
+      </div>
+      <div class="card">
+        <div class="tw"><table class="dt"><thead><tr><th>Employee</th><th>Emp ID</th><th>Department</th><th>Date</th><th>Time</th><th>Confidence</th><th>Status</th></tr></thead>
+        <tbody id="rep-tbody"><tr><td colspan="7" class="er">Use filters and click Search</td></tr></tbody></table></div>
+        <div class="tf" id="rep-footer"></div>
+      </div>
+    </section>
+
+    <!-- ── ADMIN: MANAGE USERS ── -->
+    <section id="sec-manage-users" class="sec hidden">
+      <div class="ph"><div><h2>Manage Users</h2><p class="ph-sub">All registered accounts</p></div></div>
+      <div class="card">
+        <div class="tw"><table class="dt"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Emp ID</th><th>Joined</th><th>Actions</th></tr></thead>
+        <tbody id="users-tbody"><tr><td colspan="6" class="er">Loading…</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ── USER: DASHBOARD ── -->
+    <section id="sec-user-dashboard" class="sec hidden">
+      <div class="ph"><div><h2>My Dashboard</h2><p class="ph-sub">Your attendance overview</p></div><div class="live-pill"><span class="ldot"></span>Live</div></div>
+      <div class="stats-grid">
+        <div class="sc sc-green"><div class="sc-icon">✅</div><div class="sc-val" id="u-present">0</div><div class="sc-lbl">Present This Month</div></div>
+        <div class="sc sc-red"><div class="sc-icon">❌</div><div class="sc-val" id="u-absent">0</div><div class="sc-lbl">Absent This Month</div></div>
+        <div class="sc sc-blue"><div class="sc-icon">📈</div><div class="sc-val" id="u-rate">0%</div><div class="sc-lbl">Attendance Rate</div></div>
+        <div class="sc sc-purple"><div class="sc-icon">📅</div><div class="sc-val" id="u-streak">0</div><div class="sc-lbl">Day Streak</div></div>
+      </div>
+      <div class="card mt">
+        <div class="card-hd"><h3>Recent Attendance</h3></div>
+        <div class="tw"><table class="dt"><thead><tr><th>Date</th><th>Time In</th><th>Confidence</th><th>Status</th></tr></thead>
+        <tbody id="u-att-tbody"><tr><td colspan="4" class="er">No records yet</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ── USER: MARK ATTENDANCE ── -->
+    <section id="sec-user-scan" class="sec hidden">
+      <div class="ph"><div><h2>Mark Attendance</h2><p class="ph-sub">Scan your face</p></div></div>
+      <div class="scan-layout">
+        <div class="card cam-card">
+          <div class="cam-frame"><video id="u-att-video" autoplay muted playsinline></video><canvas id="u-att-canvas"></canvas><div class="scan-line hidden" id="u-scan-line"></div><div class="cam-txt" id="u-att-status">Click Start Scan</div></div>
+          <div class="cam-ctrls"><button class="btn-pri" id="btn-u-start-scan">▶ Start Scan</button><button class="btn-sec" id="btn-u-stop-scan" disabled>⏹ Stop</button></div>
+        </div>
+        <div class="result-col">
+          <div class="card p15"><h3 class="sec-h3">Result</h3><div id="u-result-inner" class="r-placeholder"><div class="r-icon">🔍</div><p>Awaiting face…</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── USER: REGISTER FACE ── -->
+    <section id="sec-user-register" class="sec hidden">
+      <div class="ph"><div><h2>Register My Face</h2><p class="ph-sub">Enroll for recognition</p></div></div>
+      <div class="reg-layout">
+        <div class="card cam-card">
+          <div class="cam-frame"><video id="ur-video" autoplay muted playsinline></video><canvas id="ur-canvas"></canvas><div class="face-guide"></div><div class="cam-txt" id="ur-status">Click Start Camera</div></div>
+          <div class="cam-ctrls"><button class="btn-sec" id="btn-ur-start">📷 Start Camera</button><button class="btn-pri" id="btn-ur-cap" disabled>📸 Capture</button><button class="btn-sec" id="btn-ur-stop" disabled>⏹ Stop</button></div>
+          <div class="cap-row"><span><span class="cap-n" id="ur-cap-count">0</span>/3 captures</span></div>
+          <div id="ur-cap-thumbs" class="cap-thumbs"></div>
+        </div>
+        <div class="card reg-form">
+          <h3>My Details</h3>
+          <div class="profile-preview" id="ur-profile"><p class="hint">Loading your profile…</p></div>
+          <p class="hint">📸 Capture 3+ photos from different angles</p>
+          <button class="btn-pri full" id="btn-ur-submit" disabled>Save My Face</button>
+          <p class="ferr hidden" id="ur-err"></p><p class="fsuc hidden" id="ur-suc"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── USER: HISTORY ── -->
+    <section id="sec-user-history" class="sec hidden">
+      <div class="ph"><div><h2>My Attendance History</h2></div>
+        <div style="display:flex;gap:.7rem;align-items:flex-end;flex-wrap:wrap">
+          <div class="fg inline"><label>From</label><input type="date" id="uh-from"/></div>
+          <div class="fg inline"><label>To</label><input type="date" id="uh-to"/></div>
+          <button class="btn-pri sm" id="btn-uh-search">Search</button>
+          <button class="btn-sec sm" id="btn-uh-export">⬇ CSV</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tw"><table class="dt"><thead><tr><th>Date</th><th>Time</th><th>Confidence</th><th>Status</th></tr></thead>
+        <tbody id="uh-tbody"><tr><td colspan="4" class="er">Use filters above</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ── CHANGE PASSWORD ── -->
+    <section id="sec-change-password" class="sec hidden">
+      <div class="ph"><div><h2>Change Password</h2><p class="ph-sub">Update your account password</p></div></div>
+      <div class="form-card">
+        <div class="fg"><label>New Password</label>
+          <div class="pw-wrap"><input id="cp-new" type="password" placeholder="min 6 characters"/><button class="pw-eye" onclick="togglePw('cp-new',this)">👁</button></div>
+        </div>
+        <div class="fg"><label>Confirm New Password</label>
+          <div class="pw-wrap"><input id="cp-confirm" type="password" placeholder="repeat password"/><button class="pw-eye" onclick="togglePw('cp-confirm',this)">👁</button></div>
+        </div>
+        <button class="btn-pri" id="btn-change-pass">Update Password</button>
+        <p class="ferr hidden" id="cp-err"></p>
+        <p class="fsuc hidden" id="cp-suc"></p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODALS -->
+<div id="modal-emp" class="modal-bg hidden">
+  <div class="modal">
+    <div class="modal-hd"><h3 id="modal-emp-title">Add Employee</h3><button class="mcls" onclick="closeModal('modal-emp')">✕</button></div>
+    <div class="modal-body">
+      <div class="two-col">
+        <div class="fg"><label>Full Name *</label><input id="m-name" type="text" placeholder="John Doe"/></div>
+        <div class="fg"><label>Employee ID *</label><input id="m-empid" type="text" placeholder="EMP001"/></div>
+      </div>
+      <div class="two-col">
+        <div class="fg"><label>Department</label><input id="m-dept" type="text" placeholder="Engineering"/></div>
+        <div class="fg"><label>Email</label><input id="m-email" type="email" placeholder="john@company.com"/></div>
+      </div>
+      <div class="fg"><label>Phone</label><input id="m-phone" type="tel" placeholder="+91 98765 43210"/></div>
+      <input type="hidden" id="m-id"/>
+    </div>
+    <div class="modal-ft"><button class="btn-sec" onclick="closeModal('modal-emp')">Cancel</button><button class="btn-pri" id="btn-emp-save">Save</button><p class="ferr hidden" id="m-err"></p></div>
+  </div>
+</div>
+
+<div id="modal-detail" class="modal-bg hidden">
+  <div class="modal wide">
+    <div class="modal-hd"><h3>Employee Profile</h3><button class="mcls" onclick="closeModal('modal-detail')">✕</button></div>
+    <div class="modal-body" id="detail-body"></div>
+  </div>
+</div>
+
+<div id="modal-del" class="modal-bg hidden">
+  <div class="modal narrow">
+    <div class="modal-hd"><h3>Confirm Delete</h3></div>
+    <div class="modal-body"><p>Delete <strong id="del-name"></strong>? All attendance records will also be removed.</p></div>
+    <div class="modal-ft"><button class="btn-sec" onclick="closeModal('modal-del')">Cancel</button><button class="btn-danger" id="btn-del-confirm">Delete</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/face-engine.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/employees.js"></script>
+<script src="js/attendance.js"></script>
+<script src="js/reports.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

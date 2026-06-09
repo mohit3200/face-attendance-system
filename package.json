@@ -1,0 +1,10 @@
+{
+  "name": "faceid-attendance",
+  "version": "3.0.0",
+  "description": "FaceID Attendance Admin Panel",
+  "scripts": {
+    "start": "npx live-server --port=5500 --open=index.html --host=localhost",
+    "dev": "npx live-server --port=5500 --open=index.html --host=localhost"
+  },
+  "license": "ISC"
+}
